@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Eyedially Capture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #000;
+      }
+      #top {
+        background: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      #sim {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #bottom {
+        background: #1e293b;
+        overflow: hidden;
+      }
+      #editor {
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="top"><img id="sim" alt="simulation" /></div>
+    <div id="bottom"><div id="editor"></div></div>
+
+    <script>
+      // Injected by the Playwright capture script before navigation.
+      //   window.__ROOT__   – project root (for local Monaco assets)
+      //   window.__CONFIG__ – render configuration JSON
+      (function () {
+        const cfg = window.__CONFIG__;
+        const root = window.__ROOT__;
+        const W = cfg.width;
+        const H = cfg.height;
+
+        document.body.style.margin = "0";
+        document.body.style.display = "flex";
+        document.body.style.flexDirection = "column";
+        document.body.style.width = W + "px";
+        document.body.style.height = H + "px";
+
+        const top = document.getElementById("top");
+        const bottom = document.getElementById("bottom");
+        top.style.height = H * 0.65 + "px";
+        bottom.style.height = H * 0.35 + "px";
+
+        const sim = document.getElementById("sim");
+        sim.src = cfg.simFramesDir
+          ? "file://" + cfg.simFramesDir + "/sim_000001.jpg"
+          : "file://" + cfg.simPath;
+
+        let editor = null;
+        let videoReady = false;
+
+        function loadMonaco() {
+          const base = "file://" + root + "/node_modules/monaco-editor/min/vs";
+          const loader = document.createElement("script");
+          loader.src = base + "/loader.js";
+          loader.onload = function () {
+            window.require.config({ paths: { vs: base } });
+            window.require(["vs/editor/editor.main"], initEditor);
+          };
+          document.head.appendChild(loader);
+        }
+
+        function initEditor() {
+          editor = window.monaco.editor.create(document.getElementById("editor"), {
+            value: cfg.code,
+            language: "typescript",
+            theme: "vs-dark",
+            fontSize: 18,
+            fontFamily: "JetBrains Mono, ui-monospace, monospace",
+            minimap: { enabled: false },
+            lineNumbers: "off",
+            lineDecorationsWidth: 6,
+            folding: false,
+            scrollBeyondLastLine: false,
+            renderLineHighlight: "none",
+            glyphMargin: false,
+            scrollbar: { vertical: "hidden", horizontal: "hidden" },
+            stickyScroll: { enabled: false },
+            wordWrap: "on",
+            readOnly: true,
+            automaticLayout: true,
+          });
+        }
+
+        sim.addEventListener("load", function () {
+          videoReady = true;
+        });
+        sim.addEventListener("error", function () {
+          videoReady = false;
+        });
+        if (sim.complete && sim.naturalWidth > 0) {
+          videoReady = true;
+        }
+
+        // Select the simulation frame and scroll independently. The final
+        // capture passes progress=1, placing the editor at its true bottom.
+        window.__setFrame = function (t, progress) {
+          return new Promise(function (resolve) {
+            const frame = Math.min(
+              Math.floor(t * (cfg.fps || 60)) + 1,
+              cfg.simFrameCount || Number.MAX_SAFE_INTEGER
+            );
+            if (cfg.simFramesDir) {
+              const onLoad = function () {
+                applyScroll(progress);
+                resolve();
+              };
+              sim.addEventListener("load", onLoad, { once: true });
+              sim.src = "file://" + cfg.simFramesDir + "/sim_" + String(frame).padStart(6, "0") + ".jpg";
+            } else {
+                applyScroll(progress);
+              resolve();
+            }
+          });
+        };
+
+        function applyScroll(progress) {
+          const maxScroll =
+            editor.getScrollHeight() - editor.getLayoutInfo().height;
+          const clamped = Math.min(1, Math.max(0, progress || 0));
+          editor.setScrollTop(clamped * Math.max(0, maxScroll));
+        }
+
+        window.__isReady = function () {
+          return videoReady && editor !== null;
+        };
+
+        loadMonaco();
+      })();
+    </script>
+  </body>
+</html>

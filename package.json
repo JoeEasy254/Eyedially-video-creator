@@ -1,0 +1,36 @@
+{
+  "name": "eyedially",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Offline-first educational video generator: synced code scroll + simulation composited to social-ready 1080p video via Tauri + FFmpeg.",
+  "scripts": {
+    "dev": "concurrently -k -n vite,api -c blue,green \"vite\" \"node scripts/server.mjs\"",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.6.0",
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/plugin-dialog": "^2.0.0",
+    "@tauri-apps/plugin-shell": "^2.0.0",
+    "express": "^4.22.2",
+    "multer": "^1.4.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.19",
+    "concurrently": "^8.2.2",
+    "playwright": "^1.45.0",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.6",
+    "typescript": "^5.5.3",
+    "vite": "^5.3.4"
+  }
+}
