@@ -72,14 +72,14 @@ export default function Preview({ width, height, simPath, audioPath, code }: Pro
         style={{
           width: width * scale,
           height: height * scale,
-          display: "flex",
-          flexDirection: "column",
+           display: "flex",
+           flexDirection: "column",
         }}
       >
         {/* Top pane: simulation */}
         <div
           className="flex items-center justify-center bg-[#0F172A]"
-           style={{ height: height * 0.65 * scale }}
+            style={{ height: height * 0.65 * scale }}
         >
           {videoSrc ? (
             <video
@@ -107,7 +107,7 @@ export default function Preview({ width, height, simPath, audioPath, code }: Pro
 
         {/* Bottom pane: code */}
           <div
-            style={{ height: height * 0.35 * scale }}
+             style={{ height: height * 0.35 * scale }}
             className="overflow-hidden"
           >
           <Editor
